@@ -1,0 +1,61 @@
+model SupplierInvoice {
+  id                   String        @id @default(uuid()) @db.Uuid
+  companyId            String        @map("company_id") @db.Uuid
+  supplierId           String        @map("supplier_id") @db.Uuid
+  journalEntryId       String?       @unique @map("journal_entry_id") @db.Uuid
+  invoiceNumber        String        @map("invoice_number") @db.VarChar(40)
+  supplierInvoiceNumber String       @map("supplier_invoice_number") @db.VarChar(80)
+  invoiceDate          DateTime      @map("invoice_date") @db.Date
+  dueDate              DateTime      @map("due_date") @db.Date
+  status               InvoiceStatus @default(DRAFT)
+  currencyCode         String        @default("USD") @map("currency_code") @db.Char(3)
+  totalAmount          Decimal       @map("total_amount") @db.Decimal(19, 4)
+  createdAt            DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  company     Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  supplier    BusinessPartner @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  journalEntry JournalEntry?  @relation("SupplierInvoiceJournal", fields: [journalEntryId], references: [id], onDelete: Restrict)
+  lines       SupplierInvoiceLine[]
+  payments    SupplierPayment[]
+
+  @@unique([companyId, invoiceNumber])
+  @@unique([companyId, supplierId, supplierInvoiceNumber])
+  @@index([companyId, status, dueDate])
+  @@map("supplier_invoices")
+}
+
+model SupplierInvoiceLine {
+  id                String  @id @default(uuid()) @db.Uuid
+  supplierInvoiceId String  @map("supplier_invoice_id") @db.Uuid
+  accountId         String  @map("account_id") @db.Uuid
+  lineNumber        Int     @map("line_number")
+  description       String  @db.VarChar(300)
+  amount            Decimal @db.Decimal(19, 4)
+  taxAmount         Decimal @default(0) @map("tax_amount") @db.Decimal(19, 4)
+
+  invoice SupplierInvoice @relation(fields: [supplierInvoiceId], references: [id], onDelete: Cascade)
+  account Account         @relation(fields: [accountId], references: [id], onDelete: Restrict)
+
+  @@unique([supplierInvoiceId, lineNumber])
+  @@map("supplier_invoice_lines")
+}
+
+model SupplierPayment {
+  id                String          @id @default(uuid()) @db.Uuid
+  supplierInvoiceId String          @map("supplier_invoice_id") @db.Uuid
+  journalEntryId    String?         @unique @map("journal_entry_id") @db.Uuid
+  bankAccountId     String?         @map("bank_account_id") @db.Uuid
+  paymentNumber     String          @map("payment_number") @db.VarChar(40)
+  paymentDate       DateTime        @map("payment_date") @db.Date
+  method            PaymentMethod
+  status            SettlementStatus @default(DRAFT)
+  amount            Decimal         @db.Decimal(19, 4)
+  createdAt         DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  invoice      SupplierInvoice @relation(fields: [supplierInvoiceId], references: [id], onDelete: Cascade)
+  journalEntry JournalEntry?   @relation("SupplierPaymentJournal", fields: [journalEntryId], references: [id], onDelete: Restrict)
+  bankAccount  BankAccount?    @relation(fields: [bankAccountId], references: [id], onDelete: Restrict)
+
+  @@unique([supplierInvoiceId, paymentNumber])
+  @@map("supplier_payments")
+}

@@ -10,6 +10,13 @@ model Company {
 
   organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   members      CompanyMember[]
+  chartOfAccounts ChartOfAccounts?
+  fiscalPeriods FiscalPeriod[]
+  journalEntries JournalEntry[]
+  businessPartners BusinessPartner[]
+  supplierInvoices SupplierInvoice[]
+  customerInvoices CustomerInvoice[]
+  bankAccounts BankAccount[]
 
   // Composite key supports tenant-safe references from company memberships.
   @@unique([organizationId, id])

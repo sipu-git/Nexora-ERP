@@ -1,0 +1,69 @@
+enum AccountType {
+  ASSET
+  LIABILITY
+  EQUITY
+  REVENUE
+  EXPENSE
+}
+
+enum NormalBalance {
+  DEBIT
+  CREDIT
+}
+
+enum PeriodStatus {
+  OPEN
+  CLOSED
+}
+
+enum JournalStatus {
+  DRAFT
+  POSTED
+  REVERSED
+}
+
+enum JournalType {
+  MANUAL
+  SUPPLIER_INVOICE
+  CUSTOMER_INVOICE
+  SUPPLIER_PAYMENT
+  CUSTOMER_RECEIPT
+}
+
+enum InvoiceStatus {
+  DRAFT
+  POSTED
+  PARTIALLY_PAID
+  PAID
+  VOID
+}
+
+enum PartnerType {
+  CUSTOMER
+  SUPPLIER
+  BOTH
+}
+
+enum PaymentMethod {
+  BANK_TRANSFER
+  CASH
+  CHECK
+  CARD
+  OTHER
+}
+
+enum SettlementStatus {
+  DRAFT
+  POSTED
+  VOID
+}
+
+enum BankTransactionType {
+  MONEY_IN
+  MONEY_OUT
+}
+
+enum ReconciliationStatus {
+  IN_PROGRESS
+  COMPLETED
+}

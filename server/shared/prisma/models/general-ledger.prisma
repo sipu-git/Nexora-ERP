@@ -1,0 +1,57 @@
+model FiscalPeriod {
+  id        String       @id @default(uuid()) @db.Uuid
+  companyId String       @map("company_id") @db.Uuid
+  name      String       @db.VarChar(30)
+  startsOn  DateTime     @map("starts_on") @db.Date
+  endsOn    DateTime     @map("ends_on") @db.Date
+  status    PeriodStatus @default(OPEN)
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  company        Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  journalEntries JournalEntry[]
+
+  @@unique([companyId, name])
+  @@map("fiscal_periods")
+}
+
+model JournalEntry {
+  id             String        @id @default(uuid()) @db.Uuid
+  companyId      String        @map("company_id") @db.Uuid
+  fiscalPeriodId String        @map("fiscal_period_id") @db.Uuid
+  entryNumber    String        @map("entry_number") @db.VarChar(40)
+  entryDate      DateTime      @map("entry_date") @db.Date
+  type           JournalType   @default(MANUAL)
+  status         JournalStatus @default(DRAFT)
+  description    String        @db.VarChar(300)
+  currencyCode   String        @default("USD") @map("currency_code") @db.Char(3)
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  postedAt       DateTime?     @map("posted_at") @db.Timestamptz(6)
+
+  company          Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  fiscalPeriod     FiscalPeriod      @relation(fields: [fiscalPeriodId], references: [id], onDelete: Restrict)
+  lines            JournalLine[]
+  supplierInvoice  SupplierInvoice?  @relation("SupplierInvoiceJournal")
+  customerInvoice  CustomerInvoice?  @relation("CustomerInvoiceJournal")
+  supplierPayment  SupplierPayment?  @relation("SupplierPaymentJournal")
+  customerReceipt  CustomerReceipt?  @relation("CustomerReceiptJournal")
+  bankTransactions BankTransaction[]
+
+  @@unique([companyId, entryNumber])
+  @@map("journal_entries")
+}
+
+model JournalLine {
+  id             String  @id @default(uuid()) @db.Uuid
+  journalEntryId String  @map("journal_entry_id") @db.Uuid
+  accountId      String  @map("account_id") @db.Uuid
+  lineNumber     Int     @map("line_number")
+  description    String? @db.VarChar(300)
+  debit          Decimal @default(0) @db.Decimal(19, 4)
+  credit         Decimal @default(0) @db.Decimal(19, 4)
+
+  journalEntry JournalEntry @relation(fields: [journalEntryId], references: [id], onDelete: Cascade)
+  account      Account      @relation(fields: [accountId], references: [id], onDelete: Restrict)
+
+  @@unique([journalEntryId, lineNumber])
+  @@map("journal_lines")
+}

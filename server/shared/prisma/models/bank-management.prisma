@@ -1,0 +1,56 @@
+model BankAccount {
+  id             String   @id @default(uuid()) @db.Uuid
+  companyId      String   @map("company_id") @db.Uuid
+  accountId      String   @map("account_id") @db.Uuid
+  name           String   @db.VarChar(100)
+  bankName       String?  @map("bank_name") @db.VarChar(100)
+  lastFourDigits String?  @map("last_four_digits") @db.VarChar(4)
+  currencyCode   String   @default("USD") @map("currency_code") @db.Char(3)
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  company          Company              @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  account          Account              @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  transactions     BankTransaction[]
+  reconciliations  BankReconciliation[]
+  supplierPayments SupplierPayment[]
+  customerReceipts CustomerReceipt[]
+
+  @@unique([companyId, name])
+  @@map("bank_accounts")
+}
+
+model BankTransaction {
+  id               String              @id @default(uuid()) @db.Uuid
+  bankAccountId    String              @map("bank_account_id") @db.Uuid
+  journalEntryId   String?             @map("journal_entry_id") @db.Uuid
+  reconciliationId String?             @map("reconciliation_id") @db.Uuid
+  transactionDate  DateTime            @map("transaction_date") @db.Date
+  type             BankTransactionType
+  amount           Decimal             @db.Decimal(19, 4)
+  description      String?             @db.VarChar(300)
+  isReconciled     Boolean             @default(false) @map("is_reconciled")
+
+  bankAccount    BankAccount         @relation(fields: [bankAccountId], references: [id], onDelete: Cascade)
+  journalEntry   JournalEntry?       @relation(fields: [journalEntryId], references: [id], onDelete: Restrict)
+  reconciliation BankReconciliation? @relation(fields: [reconciliationId], references: [id], onDelete: SetNull)
+
+  @@index([bankAccountId, transactionDate])
+  @@map("bank_transactions")
+}
+
+model BankReconciliation {
+  id               String               @id @default(uuid()) @db.Uuid
+  bankAccountId    String               @map("bank_account_id") @db.Uuid
+  statementDate    DateTime             @map("statement_date") @db.Date
+  statementBalance Decimal              @map("statement_balance") @db.Decimal(19, 4)
+  status           ReconciliationStatus @default(IN_PROGRESS)
+  completedAt      DateTime?            @map("completed_at") @db.Timestamptz(6)
+  createdAt        DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  bankAccount  BankAccount       @relation(fields: [bankAccountId], references: [id], onDelete: Cascade)
+  transactions BankTransaction[]
+
+  @@unique([bankAccountId, statementDate])
+  @@map("bank_reconciliations")
+}
