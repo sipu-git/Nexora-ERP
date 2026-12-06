@@ -1,0 +1,29 @@
+model OrganizationRoleAssignment {
+  id                   String   @id @default(uuid()) @db.Uuid
+  organizationId       String   @map("organization_id") @db.Uuid
+  organizationMemberId String   @map("organization_member_id") @db.Uuid
+  roleId               String   @map("role_id") @db.Uuid
+  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  member OrganizationMember @relation(fields: [organizationId, organizationMemberId], references: [organizationId, id], onDelete: Cascade)
+  role   Role               @relation(fields: [organizationId, roleId], references: [organizationId, id], onDelete: Cascade)
+
+  @@unique([organizationMemberId, roleId])
+  @@index([organizationId, roleId])
+  @@map("organization_role_assignments")
+}
+
+model CompanyRoleAssignment {
+  id              String   @id @default(uuid()) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  companyMemberId String   @map("company_member_id") @db.Uuid
+  roleId          String   @map("role_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  member CompanyMember @relation(fields: [organizationId, companyMemberId], references: [organizationId, id], onDelete: Cascade)
+  role   Role          @relation(fields: [organizationId, roleId], references: [organizationId, id], onDelete: Cascade)
+
+  @@unique([companyMemberId, roleId])
+  @@index([organizationId, roleId])
+  @@map("company_role_assignments")
+}

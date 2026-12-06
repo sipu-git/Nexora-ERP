@@ -1,0 +1,19 @@
+// Membership lifecycle is application authorization state. Supabase Auth
+// separately owns sign-in state, identities, credentials, and sessions.
+enum MembershipStatus {
+  INVITED
+  ACTIVE
+  SUSPENDED
+  REMOVED
+}
+
+enum AccessScope {
+  ORGANIZATION
+  COMPANY
+}
+
+enum OrganizationStatus {
+  ACTIVE
+  SUSPENDED
+  CLOSED
+}

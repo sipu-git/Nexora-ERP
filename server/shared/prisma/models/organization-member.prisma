@@ -1,0 +1,36 @@
+model OrganizationMember {
+  id             String           @id @default(uuid()) @db.Uuid
+  organizationId String           @map("organization_id") @db.Uuid
+  userId         String           @map("user_id") @db.Uuid
+  status         MembershipStatus @default(INVITED)
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         UserProfile    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyMembers CompanyMember[]
+  roleAssignments OrganizationRoleAssignment[]
+
+  @@unique([organizationId, userId])
+  @@unique([organizationId, id])
+  @@index([userId, status])
+  @@map("organization_members")
+}
+
+model CompanyMember {
+  id                   String           @id @default(uuid()) @db.Uuid
+  organizationId       String           @map("organization_id") @db.Uuid
+  companyId            String           @map("company_id") @db.Uuid
+  organizationMemberId String           @map("organization_member_id") @db.Uuid
+  status               MembershipStatus @default(ACTIVE)
+  createdAt            DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  company             Company             @relation(fields: [organizationId, companyId], references: [organizationId, id], onDelete: Cascade)
+  organizationMember OrganizationMember @relation(fields: [organizationId, organizationMemberId], references: [organizationId, id], onDelete: Cascade)
+  roleAssignments    CompanyRoleAssignment[]
+
+  @@unique([companyId, organizationMemberId])
+  @@unique([organizationId, id])
+  @@index([organizationId, status])
+  @@map("company_members")
+}
