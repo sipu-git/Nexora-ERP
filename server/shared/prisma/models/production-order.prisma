@@ -1,0 +1,48 @@
+model ProductionOrder {
+  id                 String                @id @default(uuid()) @db.Uuid
+  companyId          String                @map("company_id") @db.Uuid
+  finishedMaterialId String                @map("finished_material_id") @db.Uuid
+  billOfMaterialsId  String                @map("bill_of_materials_id") @db.Uuid
+  routingId          String?               @map("routing_id") @db.Uuid
+  outputWarehouseId  String                @map("output_warehouse_id") @db.Uuid
+  orderNumber        String                @map("order_number") @db.VarChar(40)
+  status             ProductionOrderStatus @default(DRAFT)
+  plannedQuantity    Decimal               @map("planned_quantity") @db.Decimal(19, 4)
+  completedQuantity  Decimal               @default(0) @map("completed_quantity") @db.Decimal(19, 4)
+  scrapQuantity      Decimal               @default(0) @map("scrap_quantity") @db.Decimal(19, 4)
+  plannedStart       DateTime?             @map("planned_start") @db.Date
+  dueDate            DateTime?             @map("due_date") @db.Date
+  createdAt          DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  company          Company                    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  finishedMaterial Material                   @relation("ProductionOrderMaterial", fields: [finishedMaterialId], references: [id], onDelete: Restrict)
+  billOfMaterials  BillOfMaterials            @relation(fields: [billOfMaterialsId], references: [id], onDelete: Restrict)
+  routing          Routing?                   @relation(fields: [routingId], references: [id], onDelete: Restrict)
+  outputWarehouse  Warehouse                  @relation(fields: [outputWarehouseId], references: [id], onDelete: Restrict)
+  components       ProductionOrderComponent[]
+  confirmations    ProductionConfirmation[]
+
+  @@unique([companyId, orderNumber])
+  @@index([companyId, status, dueDate])
+  @@map("production_orders")
+}
+
+// This is a snapshot copied from the BOM when the order is created.
+model ProductionOrderComponent {
+  id                        String  @id @default(uuid()) @db.Uuid
+  productionOrderId         String  @map("production_order_id") @db.Uuid
+  componentMaterialId       String  @map("component_material_id") @db.Uuid
+  billOfMaterialComponentId String? @map("bill_of_material_component_id") @db.Uuid
+  lineNumber                Int     @map("line_number")
+  requiredQuantity          Decimal @map("required_quantity") @db.Decimal(19, 4)
+  issuedQuantity            Decimal @default(0) @map("issued_quantity") @db.Decimal(19, 4)
+
+  productionOrder   ProductionOrder          @relation(fields: [productionOrderId], references: [id], onDelete: Cascade)
+  componentMaterial Material                 @relation("ProductionOrderComponentMaterial", fields: [componentMaterialId], references: [id], onDelete: Restrict)
+  bomComponent      BillOfMaterialComponent? @relation(fields: [billOfMaterialComponentId], references: [id], onDelete: SetNull)
+  reservations      MaterialReservation[]
+  stockMovements    StockMovement[]
+
+  @@unique([productionOrderId, lineNumber])
+  @@map("production_order_components")
+}

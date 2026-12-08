@@ -7,8 +7,10 @@ model FiscalPeriod {
   status    PeriodStatus @default(OPEN)
   createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  company        Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  journalEntries JournalEntry[]
+  company            Company             @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  journalEntries     JournalEntry[]
+  budgetLines        BudgetLine[]
+  costAllocationRuns CostAllocationRun[]
 
   @@unique([companyId, name])
   @@map("fiscal_periods")
@@ -41,17 +43,29 @@ model JournalEntry {
 }
 
 model JournalLine {
-  id             String  @id @default(uuid()) @db.Uuid
-  journalEntryId String  @map("journal_entry_id") @db.Uuid
-  accountId      String  @map("account_id") @db.Uuid
-  lineNumber     Int     @map("line_number")
-  description    String? @db.VarChar(300)
-  debit          Decimal @default(0) @db.Decimal(19, 4)
-  credit         Decimal @default(0) @db.Decimal(19, 4)
+  id                     String  @id @default(uuid()) @db.Uuid
+  journalEntryId         String  @map("journal_entry_id") @db.Uuid
+  accountId              String  @map("account_id") @db.Uuid
+  costCenterId           String? @map("cost_center_id") @db.Uuid
+  profitCenterId         String? @map("profit_center_id") @db.Uuid
+  internalOrderId        String? @map("internal_order_id") @db.Uuid
+  profitabilitySegmentId String? @map("profitability_segment_id") @db.Uuid
+  lineNumber             Int     @map("line_number")
+  description            String? @db.VarChar(300)
+  debit                  Decimal @default(0) @db.Decimal(19, 4)
+  credit                 Decimal @default(0) @db.Decimal(19, 4)
 
-  journalEntry JournalEntry @relation(fields: [journalEntryId], references: [id], onDelete: Cascade)
-  account      Account      @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  journalEntry         JournalEntry          @relation(fields: [journalEntryId], references: [id], onDelete: Cascade)
+  account              Account               @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  costCenter           CostCenter?           @relation(fields: [costCenterId], references: [id], onDelete: Restrict)
+  profitCenter         ProfitCenter?         @relation(fields: [profitCenterId], references: [id], onDelete: Restrict)
+  internalOrder        InternalOrder?        @relation(fields: [internalOrderId], references: [id], onDelete: Restrict)
+  profitabilitySegment ProfitabilitySegment? @relation(fields: [profitabilitySegmentId], references: [id], onDelete: Restrict)
 
   @@unique([journalEntryId, lineNumber])
+  @@index([costCenterId])
+  @@index([profitCenterId])
+  @@index([internalOrderId])
+  @@index([profitabilitySegmentId])
   @@map("journal_lines")
 }

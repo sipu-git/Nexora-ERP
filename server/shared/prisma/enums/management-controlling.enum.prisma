@@ -1,0 +1,22 @@
+enum InternalOrderStatus {
+  OPEN
+  CLOSED
+  SETTLED
+  CANCELLED
+}
+
+enum BudgetStatus {
+  DRAFT
+  APPROVED
+  CLOSED
+}
+
+enum AllocationMethod {
+  PERCENTAGE
+}
+
+enum AllocationRunStatus {
+  DRAFT
+  POSTED
+  CANCELLED
+}

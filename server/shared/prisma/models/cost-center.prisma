@@ -1,0 +1,23 @@
+model CostCenter {
+  id             String   @id @default(uuid()) @db.Uuid
+  companyId      String   @map("company_id") @db.Uuid
+  profitCenterId String?  @map("profit_center_id") @db.Uuid
+  code           String   @db.VarChar(40)
+  name           String   @db.VarChar(120)
+  description    String?  @db.VarChar(300)
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  company                   Company               @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  profitCenter              ProfitCenter?         @relation("CostCenterProfitCenter", fields: [profitCenterId], references: [id], onDelete: Restrict)
+  journalLines              JournalLine[]
+  internalOrders            InternalOrder[]
+  budgetLines               BudgetLine[]
+  allocationRulesSent       AllocationRule[]      @relation("AllocationRuleSender")
+  allocationRuleLines       AllocationRuleLine[]  @relation("AllocationRuleReceiver")
+  allocationEntriesSent     CostAllocationEntry[] @relation("AllocationEntrySender")
+  allocationEntriesReceived CostAllocationEntry[] @relation("AllocationEntryReceiver")
+
+  @@unique([companyId, code])
+  @@map("cost_centers")
+}

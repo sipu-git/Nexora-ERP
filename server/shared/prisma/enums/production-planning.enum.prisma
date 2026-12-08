@@ -1,0 +1,26 @@
+enum ProductionMasterStatus {
+  DRAFT
+  ACTIVE
+  INACTIVE
+}
+
+enum ProductionOrderStatus {
+  DRAFT
+  PLANNED
+  RELEASED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum MaterialReservationStatus {
+  RESERVED
+  PARTIALLY_ISSUED
+  ISSUED
+  RELEASED
+}
+
+enum ProductionConfirmationStatus {
+  POSTED
+  REVERSED
+}

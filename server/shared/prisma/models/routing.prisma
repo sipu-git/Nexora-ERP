@@ -1,0 +1,33 @@
+// A routing lists the work steps needed to make a material.
+model Routing {
+  id         String                 @id @default(uuid()) @db.Uuid
+  companyId  String                 @map("company_id") @db.Uuid
+  materialId String                 @map("material_id") @db.Uuid
+  code       String                 @db.VarChar(40)
+  version    Int                    @default(1)
+  status     ProductionMasterStatus @default(DRAFT)
+  createdAt  DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  company          Company            @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  material         Material           @relation("RoutingMaterial", fields: [materialId], references: [id], onDelete: Restrict)
+  operations       RoutingOperation[]
+  productionOrders ProductionOrder[]
+
+  @@unique([companyId, code, version])
+  @@map("routings")
+}
+
+model RoutingOperation {
+  id              String   @id @default(uuid()) @db.Uuid
+  routingId       String   @map("routing_id") @db.Uuid
+  operationNumber Int      @map("operation_number")
+  name            String   @db.VarChar(120)
+  workCenter      String?  @map("work_center") @db.VarChar(80)
+  plannedMinutes  Decimal? @map("planned_minutes") @db.Decimal(10, 2)
+
+  routing       Routing                  @relation(fields: [routingId], references: [id], onDelete: Cascade)
+  confirmations ProductionConfirmation[]
+
+  @@unique([routingId, operationNumber])
+  @@map("routing_operations")
+}

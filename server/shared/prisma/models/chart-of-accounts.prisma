@@ -27,6 +27,8 @@ model Account {
   supplierInvoiceLines SupplierInvoiceLine[]
   customerInvoiceLines CustomerInvoiceLine[]
   bankAccounts         BankAccount[]
+  budgetLines          BudgetLine[]
+  costAllocationEntries CostAllocationEntry[]
 
   @@unique([chartOfAccountsId, code])
   @@map("accounts")

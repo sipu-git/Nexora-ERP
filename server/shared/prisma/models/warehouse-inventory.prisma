@@ -1,0 +1,45 @@
+model Warehouse {
+  id        String   @id @default(uuid()) @db.Uuid
+  companyId String   @map("company_id") @db.Uuid
+  code      String   @db.VarChar(30)
+  name      String   @db.VarChar(120)
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  company           Company               @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  stockMovements    StockMovement[]
+  goodsReceiptLines GoodsReceiptLine[]
+  reservations      MaterialReservation[]
+  productionOrders  ProductionOrder[]
+
+  @@unique([companyId, code])
+  @@map("warehouses")
+}
+
+// Each row records one increase, decrease, or adjustment to stock.
+model StockMovement {
+  id                         String            @id @default(uuid()) @db.Uuid
+  materialId                 String            @map("material_id") @db.Uuid
+  warehouseId                String            @map("warehouse_id") @db.Uuid
+  goodsReceiptLineId         String?           @unique @map("goods_receipt_line_id") @db.Uuid
+  productionOrderComponentId String?           @map("production_order_component_id") @db.Uuid
+  productionConfirmationId   String?           @map("production_confirmation_id") @db.Uuid
+  type                       StockMovementType
+  quantity                   Decimal           @db.Decimal(19, 4)
+  unitCost                   Decimal           @default(0) @map("unit_cost") @db.Decimal(19, 4)
+  occurredAt                 DateTime          @default(now()) @map("occurred_at") @db.Timestamptz(6)
+  referenceNumber            String?           @map("reference_number") @db.VarChar(80)
+  note                       String?           @db.VarChar(300)
+
+  material                 Material                  @relation(fields: [materialId], references: [id], onDelete: Restrict)
+  warehouse                Warehouse                 @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  goodsReceiptLine         GoodsReceiptLine?         @relation(fields: [goodsReceiptLineId], references: [id], onDelete: Restrict)
+  productionOrderComponent ProductionOrderComponent? @relation(fields: [productionOrderComponentId], references: [id], onDelete: Restrict)
+  productionConfirmation   ProductionConfirmation?   @relation(fields: [productionConfirmationId], references: [id], onDelete: Restrict)
+
+  @@index([materialId, occurredAt])
+  @@index([warehouseId, occurredAt])
+  @@index([productionOrderComponentId])
+  @@index([productionConfirmationId])
+  @@map("stock_movements")
+}

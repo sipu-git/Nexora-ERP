@@ -17,6 +17,22 @@ model Company {
   supplierInvoices SupplierInvoice[]
   customerInvoices CustomerInvoice[]
   bankAccounts BankAccount[]
+  unitsOfMeasure UnitOfMeasure[]
+  materials Material[]
+  warehouses Warehouse[]
+  purchaseRequisitions PurchaseRequisition[]
+  purchaseOrders PurchaseOrder[]
+  goodsReceipts GoodsReceipt[]
+  billOfMaterials BillOfMaterials[]
+  routings Routing[]
+  productionOrders ProductionOrder[]
+  costCenters CostCenter[]
+  profitCenters ProfitCenter[]
+  internalOrders InternalOrder[]
+  budgets Budget[]
+  allocationRules AllocationRule[]
+  allocationRuns CostAllocationRun[]
+  profitabilitySegments ProfitabilitySegment[]
 
   // Composite key supports tenant-safe references from company memberships.
   @@unique([organizationId, id])

@@ -1,0 +1,19 @@
+model ProductionConfirmation {
+  id                 String                       @id @default(uuid()) @db.Uuid
+  productionOrderId  String                       @map("production_order_id") @db.Uuid
+  routingOperationId String?                      @map("routing_operation_id") @db.Uuid
+  confirmationNumber Int                          @map("confirmation_number")
+  confirmedQuantity  Decimal                      @map("confirmed_quantity") @db.Decimal(19, 4)
+  scrapQuantity      Decimal                      @default(0) @map("scrap_quantity") @db.Decimal(19, 4)
+  laborMinutes       Decimal?                     @map("labor_minutes") @db.Decimal(10, 2)
+  status             ProductionConfirmationStatus @default(POSTED)
+  confirmedAt        DateTime                     @default(now()) @map("confirmed_at") @db.Timestamptz(6)
+  note               String?                      @db.VarChar(300)
+
+  productionOrder ProductionOrder   @relation(fields: [productionOrderId], references: [id], onDelete: Cascade)
+  operation       RoutingOperation? @relation(fields: [routingOperationId], references: [id], onDelete: Restrict)
+  stockMovements  StockMovement[]
+
+  @@unique([productionOrderId, confirmationNumber])
+  @@map("production_confirmations")
+}

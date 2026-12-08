@@ -1,0 +1,36 @@
+// A budget stores planned amounts. Actual spending is read from JournalLine.
+model Budget {
+  id        String       @id @default(uuid()) @db.Uuid
+  companyId String       @map("company_id") @db.Uuid
+  code      String       @db.VarChar(40)
+  name      String       @db.VarChar(120)
+  status    BudgetStatus @default(DRAFT)
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  company Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  lines   BudgetLine[]
+
+  @@unique([companyId, code])
+  @@map("budgets")
+}
+
+model BudgetLine {
+  id              String  @id @default(uuid()) @db.Uuid
+  budgetId        String  @map("budget_id") @db.Uuid
+  fiscalPeriodId  String  @map("fiscal_period_id") @db.Uuid
+  accountId       String  @map("account_id") @db.Uuid
+  costCenterId    String? @map("cost_center_id") @db.Uuid
+  profitCenterId  String? @map("profit_center_id") @db.Uuid
+  internalOrderId String? @map("internal_order_id") @db.Uuid
+  plannedAmount   Decimal @map("planned_amount") @db.Decimal(19, 4)
+
+  budget        Budget         @relation(fields: [budgetId], references: [id], onDelete: Cascade)
+  fiscalPeriod  FiscalPeriod   @relation(fields: [fiscalPeriodId], references: [id], onDelete: Restrict)
+  account       Account        @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  costCenter    CostCenter?    @relation(fields: [costCenterId], references: [id], onDelete: Restrict)
+  profitCenter  ProfitCenter?  @relation(fields: [profitCenterId], references: [id], onDelete: Restrict)
+  internalOrder InternalOrder? @relation(fields: [internalOrderId], references: [id], onDelete: Restrict)
+
+  @@index([budgetId, fiscalPeriodId])
+  @@map("budget_lines")
+}

@@ -1,0 +1,69 @@
+// A rule describes how a shared cost center's costs should be split.
+model AllocationRule {
+  id                  String           @id @default(uuid()) @db.Uuid
+  companyId           String           @map("company_id") @db.Uuid
+  senderCostCenterId  String           @map("sender_cost_center_id") @db.Uuid
+  code                String           @db.VarChar(40)
+  name                String           @db.VarChar(120)
+  method              AllocationMethod @default(PERCENTAGE)
+  isActive            Boolean          @default(true) @map("is_active")
+  createdAt           DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  senderCostCenter CostCenter @relation("AllocationRuleSender", fields: [senderCostCenterId], references: [id], onDelete: Restrict)
+  lines AllocationRuleLine[]
+  runs CostAllocationRun[]
+
+  @@unique([companyId, code])
+  @@map("allocation_rules")
+}
+
+model AllocationRuleLine {
+  id                    String  @id @default(uuid()) @db.Uuid
+  allocationRuleId      String  @map("allocation_rule_id") @db.Uuid
+  receiverCostCenterId  String  @map("receiver_cost_center_id") @db.Uuid
+  percentage            Decimal @db.Decimal(5, 2)
+
+  allocationRule AllocationRule @relation(fields: [allocationRuleId], references: [id], onDelete: Cascade)
+  receiverCostCenter CostCenter @relation("AllocationRuleReceiver", fields: [receiverCostCenterId], references: [id], onDelete: Restrict)
+
+  @@unique([allocationRuleId, receiverCostCenterId])
+  @@map("allocation_rule_lines")
+}
+
+// A run records the amounts actually distributed for one fiscal period.
+model CostAllocationRun {
+  id             String              @id @default(uuid()) @db.Uuid
+  companyId      String              @map("company_id") @db.Uuid
+  allocationRuleId String            @map("allocation_rule_id") @db.Uuid
+  fiscalPeriodId String              @map("fiscal_period_id") @db.Uuid
+  runNumber      String              @map("run_number") @db.VarChar(40)
+  status         AllocationRunStatus @default(DRAFT)
+  totalAmount    Decimal             @default(0) @map("total_amount") @db.Decimal(19, 4)
+  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  allocationRule AllocationRule @relation(fields: [allocationRuleId], references: [id], onDelete: Restrict)
+  fiscalPeriod FiscalPeriod @relation(fields: [fiscalPeriodId], references: [id], onDelete: Restrict)
+  entries CostAllocationEntry[]
+
+  @@unique([companyId, runNumber])
+  @@map("cost_allocation_runs")
+}
+
+model CostAllocationEntry {
+  id                 String  @id @default(uuid()) @db.Uuid
+  costAllocationRunId String @map("cost_allocation_run_id") @db.Uuid
+  senderCostCenterId String  @map("sender_cost_center_id") @db.Uuid
+  receiverCostCenterId String @map("receiver_cost_center_id") @db.Uuid
+  accountId          String  @map("account_id") @db.Uuid
+  amount             Decimal @db.Decimal(19, 4)
+
+  run CostAllocationRun @relation(fields: [costAllocationRunId], references: [id], onDelete: Cascade)
+  senderCostCenter CostCenter @relation("AllocationEntrySender", fields: [senderCostCenterId], references: [id], onDelete: Restrict)
+  receiverCostCenter CostCenter @relation("AllocationEntryReceiver", fields: [receiverCostCenterId], references: [id], onDelete: Restrict)
+  account Account @relation(fields: [accountId], references: [id], onDelete: Restrict)
+
+  @@index([costAllocationRunId])
+  @@map("cost_allocation_entries")
+}

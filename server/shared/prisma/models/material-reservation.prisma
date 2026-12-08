@@ -1,0 +1,15 @@
+model MaterialReservation {
+  id                         String                    @id @default(uuid()) @db.Uuid
+  productionOrderComponentId String                    @map("production_order_component_id") @db.Uuid
+  warehouseId                String                    @map("warehouse_id") @db.Uuid
+  quantity                   Decimal                   @db.Decimal(19, 4)
+  status                     MaterialReservationStatus @default(RESERVED)
+  createdAt                  DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
+  releasedAt                 DateTime?                 @map("released_at") @db.Timestamptz(6)
+
+  orderComponent ProductionOrderComponent @relation(fields: [productionOrderComponentId], references: [id], onDelete: Cascade)
+  warehouse      Warehouse                @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+
+  @@index([warehouseId, status])
+  @@map("material_reservations")
+}

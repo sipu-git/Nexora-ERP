@@ -1,0 +1,35 @@
+model BillOfMaterials {
+  id                 String                 @id @default(uuid()) @db.Uuid
+  companyId          String                 @map("company_id") @db.Uuid
+  finishedMaterialId String                 @map("finished_material_id") @db.Uuid
+  version            Int                    @default(1)
+  outputQuantity     Decimal                @default(1) @map("output_quantity") @db.Decimal(19, 4)
+  status             ProductionMasterStatus @default(DRAFT)
+  effectiveFrom      DateTime?              @map("effective_from") @db.Date
+  effectiveTo        DateTime?              @map("effective_to") @db.Date
+  createdAt          DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  company          Company                   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  finishedMaterial Material                  @relation("BOMFinishedMaterial", fields: [finishedMaterialId], references: [id], onDelete: Restrict)
+  components       BillOfMaterialComponent[]
+  productionOrders ProductionOrder[]
+
+  @@unique([companyId, finishedMaterialId, version])
+  @@map("bill_of_materials")
+}
+
+model BillOfMaterialComponent {
+  id                  String  @id @default(uuid()) @db.Uuid
+  billOfMaterialsId   String  @map("bill_of_materials_id") @db.Uuid
+  componentMaterialId String  @map("component_material_id") @db.Uuid
+  lineNumber          Int     @map("line_number")
+  quantity            Decimal @db.Decimal(19, 4)
+  scrapPercent        Decimal @default(0) @map("scrap_percent") @db.Decimal(5, 2)
+
+  billOfMaterials           BillOfMaterials            @relation(fields: [billOfMaterialsId], references: [id], onDelete: Cascade)
+  componentMaterial         Material                   @relation("BOMComponentMaterial", fields: [componentMaterialId], references: [id], onDelete: Restrict)
+  productionOrderComponents ProductionOrderComponent[]
+
+  @@unique([billOfMaterialsId, lineNumber])
+  @@map("bill_of_material_components")
+}

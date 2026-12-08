@@ -9,9 +9,11 @@ model BusinessPartner {
   isActive  Boolean     @default(true) @map("is_active")
   createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  company         Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  company          Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
   supplierInvoices SupplierInvoice[]
   customerInvoices CustomerInvoice[]
+  purchaseOrders   PurchaseOrder[]
+  profitabilitySegments ProfitabilitySegment[]
 
   @@unique([companyId, code])
   @@map("business_partners")

@@ -1,0 +1,39 @@
+model PurchaseOrder {
+  id           String              @id @default(uuid()) @db.Uuid
+  companyId    String              @map("company_id") @db.Uuid
+  supplierId   String              @map("supplier_id") @db.Uuid
+  orderNumber  String              @map("order_number") @db.VarChar(40)
+  orderDate    DateTime            @map("order_date") @db.Date
+  expectedDate DateTime?           @map("expected_date") @db.Date
+  status       PurchaseOrderStatus @default(DRAFT)
+  currencyCode String              @default("USD") @map("currency_code") @db.Char(3)
+  createdAt    DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  company       Company             @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  supplier      BusinessPartner     @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  lines         PurchaseOrderLine[]
+  goodsReceipts GoodsReceipt[]
+
+  @@unique([companyId, orderNumber])
+  @@index([companyId, status, orderDate])
+  @@map("purchase_orders")
+}
+
+model PurchaseOrderLine {
+  id                String  @id @default(uuid()) @db.Uuid
+  purchaseOrderId   String  @map("purchase_order_id") @db.Uuid
+  materialId        String  @map("material_id") @db.Uuid
+  requisitionLineId String? @map("requisition_line_id") @db.Uuid
+  lineNumber        Int     @map("line_number")
+  quantity          Decimal @db.Decimal(19, 4)
+  receivedQuantity  Decimal @default(0) @map("received_quantity") @db.Decimal(19, 4)
+  unitPrice         Decimal @map("unit_price") @db.Decimal(19, 4)
+
+  purchaseOrder     PurchaseOrder            @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  material          Material                 @relation(fields: [materialId], references: [id], onDelete: Restrict)
+  requisitionLine   PurchaseRequisitionLine? @relation(fields: [requisitionLineId], references: [id], onDelete: SetNull)
+  goodsReceiptLines GoodsReceiptLine[]
+
+  @@unique([purchaseOrderId, lineNumber])
+  @@map("purchase_order_lines")
+}
