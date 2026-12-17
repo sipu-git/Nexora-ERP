@@ -1,0 +1,82 @@
+model Quotation {
+  id             String          @id @default(uuid()) @db.Uuid
+  companyId      String          @map("company_id") @db.Uuid
+  customerId     String          @map("customer_id") @db.Uuid
+  opportunityId  String?         @map("opportunity_id") @db.Uuid
+  quoteNumber    String          @map("quote_number") @db.VarChar(40)
+  status         QuotationStatus @default(DRAFT)
+  quoteDate      DateTime        @map("quote_date") @db.Date
+  validUntil     DateTime?       @map("valid_until") @db.Date
+  currencyCode   String          @default("USD") @map("currency_code") @db.Char(3)
+  totalAmount    Decimal         @default(0) @map("total_amount") @db.Decimal(19, 4)
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  company     Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  customer    BusinessPartner  @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  opportunity Opportunity?     @relation(fields: [opportunityId], references: [id], onDelete: SetNull)
+  lines       QuotationLine[]
+  salesOrder  SalesOrder?
+
+  @@unique([companyId, quoteNumber])
+  @@index([companyId, status, quoteDate])
+  @@map("quotations")
+}
+
+model QuotationLine {
+  id           String   @id @default(uuid()) @db.Uuid
+  quotationId  String   @map("quotation_id") @db.Uuid
+  materialId   String?  @map("material_id") @db.Uuid
+  lineNumber   Int      @map("line_number")
+  description  String   @db.VarChar(300)
+  quantity     Decimal  @db.Decimal(19, 4)
+  unitPrice    Decimal  @map("unit_price") @db.Decimal(19, 4)
+  lineTotal    Decimal  @map("line_total") @db.Decimal(19, 4)
+
+  quotation Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  material  Material? @relation(fields: [materialId], references: [id], onDelete: SetNull)
+
+  @@unique([quotationId, lineNumber])
+  @@map("quotation_lines")
+}
+
+model SalesOrder {
+  id             String           @id @default(uuid()) @db.Uuid
+  companyId      String           @map("company_id") @db.Uuid
+  customerId     String           @map("customer_id") @db.Uuid
+  opportunityId  String?          @map("opportunity_id") @db.Uuid
+  quotationId    String?          @unique @map("quotation_id") @db.Uuid
+  orderNumber    String           @map("order_number") @db.VarChar(40)
+  status         SalesOrderStatus @default(DRAFT)
+  orderDate      DateTime         @map("order_date") @db.Date
+  currencyCode   String           @default("USD") @map("currency_code") @db.Char(3)
+  totalAmount    Decimal          @default(0) @map("total_amount") @db.Decimal(19, 4)
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  company     Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  customer    BusinessPartner  @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  opportunity Opportunity?     @relation(fields: [opportunityId], references: [id], onDelete: SetNull)
+  quotation   Quotation?        @relation(fields: [quotationId], references: [id], onDelete: SetNull)
+  lines       SalesOrderLine[]
+  invoices    CustomerInvoice[]
+
+  @@unique([companyId, orderNumber])
+  @@index([companyId, status, orderDate])
+  @@map("sales_orders")
+}
+
+model SalesOrderLine {
+  id           String   @id @default(uuid()) @db.Uuid
+  salesOrderId String   @map("sales_order_id") @db.Uuid
+  materialId   String?  @map("material_id") @db.Uuid
+  lineNumber   Int      @map("line_number")
+  description  String   @db.VarChar(300)
+  quantity     Decimal  @db.Decimal(19, 4)
+  unitPrice    Decimal  @map("unit_price") @db.Decimal(19, 4)
+  lineTotal    Decimal  @map("line_total") @db.Decimal(19, 4)
+
+  salesOrder SalesOrder @relation(fields: [salesOrderId], references: [id], onDelete: Cascade)
+  material   Material?  @relation(fields: [materialId], references: [id], onDelete: SetNull)
+
+  @@unique([salesOrderId, lineNumber])
+  @@map("sales_order_lines")
+}

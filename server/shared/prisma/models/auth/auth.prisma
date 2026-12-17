@@ -9,6 +9,7 @@ model UserProfile {
   updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   organizationMemberships OrganizationMember[]
+  employees Employee[]
 
   @@map("user_profiles")
 }

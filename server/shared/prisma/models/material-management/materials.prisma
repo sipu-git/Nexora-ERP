@@ -36,6 +36,8 @@ model Material {
   productionOrders          ProductionOrder[]          @relation("ProductionOrderMaterial")
   productionOrderComponents ProductionOrderComponent[] @relation("ProductionOrderComponentMaterial")
   profitabilitySegments     ProfitabilitySegment[]
+  quotationLines             QuotationLine[]
+  salesOrderLines            SalesOrderLine[]
 
   @@unique([companyId, code])
   @@index([companyId, name])

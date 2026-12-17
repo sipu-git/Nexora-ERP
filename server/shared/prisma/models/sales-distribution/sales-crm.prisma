@@ -1,0 +1,92 @@
+model Lead {
+  id                         String     @id @default(uuid()) @db.Uuid
+  companyId                  String     @map("company_id") @db.Uuid
+  assignedEmployeeId         String?    @map("assigned_employee_id") @db.Uuid
+  convertedBusinessPartnerId String?    @map("converted_business_partner_id") @db.Uuid
+  firstName                  String     @map("first_name") @db.VarChar(80)
+  lastName                   String     @map("last_name") @db.VarChar(80)
+  companyName                String?    @map("company_name") @db.VarChar(160)
+  email                      String?    @db.VarChar(254)
+  phone                      String?    @db.VarChar(30)
+  source                     LeadSource @default(OTHER)
+  status                     LeadStatus @default(NEW)
+  notes                      String?    @db.Text
+  createdAt                  DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                  DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company          Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  assignedEmployee Employee?        @relation(fields: [assignedEmployeeId], references: [id], onDelete: SetNull)
+  convertedPartner BusinessPartner? @relation("LeadConvertedPartner", fields: [convertedBusinessPartnerId], references: [id], onDelete: SetNull)
+  opportunities    Opportunity[]
+  activities       SalesActivity[]
+
+  @@index([companyId, status])
+  @@index([companyId, email])
+  @@map("sales_leads")
+}
+
+model CustomerContact {
+  id                String   @id @default(uuid()) @db.Uuid
+  businessPartnerId String   @map("business_partner_id") @db.Uuid
+  firstName         String   @map("first_name") @db.VarChar(80)
+  lastName          String   @map("last_name") @db.VarChar(80)
+  title             String?  @db.VarChar(100)
+  email             String?  @db.VarChar(254)
+  phone             String?  @db.VarChar(30)
+  isPrimary         Boolean  @default(false) @map("is_primary")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  businessPartner BusinessPartner @relation(fields: [businessPartnerId], references: [id], onDelete: Cascade)
+
+  @@index([businessPartnerId, lastName, firstName])
+  @@map("customer_contacts")
+}
+
+model Opportunity {
+  id                 String           @id @default(uuid()) @db.Uuid
+  companyId          String           @map("company_id") @db.Uuid
+  leadId             String?          @map("lead_id") @db.Uuid
+  customerId         String?          @map("customer_id") @db.Uuid
+  ownerEmployeeId    String?          @map("owner_employee_id") @db.Uuid
+  name               String           @db.VarChar(160)
+  stage              OpportunityStage @default(PROSPECTING)
+  expectedAmount     Decimal          @default(0) @map("expected_amount") @db.Decimal(19, 4)
+  probabilityPercent Int              @default(0) @map("probability_percent")
+  expectedCloseDate  DateTime?        @map("expected_close_date") @db.Date
+  createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company     Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  lead        Lead?            @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  customer    BusinessPartner? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  owner       Employee?        @relation(fields: [ownerEmployeeId], references: [id], onDelete: SetNull)
+  activities  SalesActivity[]
+  quotations  Quotation[]
+  salesOrders SalesOrder[]
+
+  @@index([companyId, stage, expectedCloseDate])
+  @@map("sales_opportunities")
+}
+
+model SalesActivity {
+  id                 String              @id @default(uuid()) @db.Uuid
+  companyId          String              @map("company_id") @db.Uuid
+  leadId             String?             @map("lead_id") @db.Uuid
+  opportunityId      String?             @map("opportunity_id") @db.Uuid
+  assignedEmployeeId String?             @map("assigned_employee_id") @db.Uuid
+  type               SalesActivityType
+  status             SalesActivityStatus @default(PLANNED)
+  subject            String              @db.VarChar(160)
+  details            String?             @db.Text
+  dueAt              DateTime?           @map("due_at") @db.Timestamptz(6)
+  completedAt        DateTime?           @map("completed_at") @db.Timestamptz(6)
+  createdAt          DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  company          Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  lead             Lead?        @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  opportunity      Opportunity? @relation(fields: [opportunityId], references: [id], onDelete: SetNull)
+  assignedEmployee Employee?    @relation(fields: [assignedEmployeeId], references: [id], onDelete: SetNull)
+
+  @@index([companyId, status, dueAt])
+  @@map("sales_activities")
+}

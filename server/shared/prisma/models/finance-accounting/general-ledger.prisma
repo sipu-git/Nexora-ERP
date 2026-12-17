@@ -11,6 +11,7 @@ model FiscalPeriod {
   journalEntries     JournalEntry[]
   budgetLines        BudgetLine[]
   costAllocationRuns CostAllocationRun[]
+  projectBudgetLines ProjectBudgetLine[]
 
   @@unique([companyId, name])
   @@map("fiscal_periods")
@@ -37,6 +38,7 @@ model JournalEntry {
   supplierPayment  SupplierPayment?  @relation("SupplierPaymentJournal")
   customerReceipt  CustomerReceipt?  @relation("CustomerReceiptJournal")
   bankTransactions BankTransaction[]
+  projectSettlement ProjectSettlement? @relation("ProjectSettlementJournal")
 
   @@unique([companyId, entryNumber])
   @@map("journal_entries")
@@ -50,6 +52,7 @@ model JournalLine {
   profitCenterId         String? @map("profit_center_id") @db.Uuid
   internalOrderId        String? @map("internal_order_id") @db.Uuid
   profitabilitySegmentId String? @map("profitability_segment_id") @db.Uuid
+  wbsElementId           String? @map("wbs_element_id") @db.Uuid
   lineNumber             Int     @map("line_number")
   description            String? @db.VarChar(300)
   debit                  Decimal @default(0) @db.Decimal(19, 4)
@@ -61,11 +64,13 @@ model JournalLine {
   profitCenter         ProfitCenter?         @relation(fields: [profitCenterId], references: [id], onDelete: Restrict)
   internalOrder        InternalOrder?        @relation(fields: [internalOrderId], references: [id], onDelete: Restrict)
   profitabilitySegment ProfitabilitySegment? @relation(fields: [profitabilitySegmentId], references: [id], onDelete: Restrict)
+  wbsElement           WbsElement?           @relation(fields: [wbsElementId], references: [id], onDelete: Restrict)
 
   @@unique([journalEntryId, lineNumber])
   @@index([costCenterId])
   @@index([profitCenterId])
   @@index([internalOrderId])
   @@index([profitabilitySegmentId])
+  @@index([wbsElementId])
   @@map("journal_lines")
 }

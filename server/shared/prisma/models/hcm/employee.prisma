@@ -1,0 +1,33 @@
+model Employee {
+  id             String         @id @default(uuid()) @db.Uuid
+  companyId      String         @map("company_id") @db.Uuid
+  departmentId   String?        @map("department_id") @db.Uuid
+  userProfileId  String?        @map("user_profile_id") @db.Uuid
+  employeeNumber String         @map("employee_number") @db.VarChar(40)
+  firstName      String         @map("first_name") @db.VarChar(80)
+  lastName       String         @map("last_name") @db.VarChar(80)
+  email          String?        @db.VarChar(254)
+  phone          String?        @db.VarChar(30)
+  hireDate       DateTime       @map("hire_date") @db.Date
+  status         EmployeeStatus @default(ACTIVE)
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  company          Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  department       Department?       @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  userProfile      UserProfile?      @relation(fields: [userProfileId], references: [id], onDelete: SetNull)
+  attendanceEvents AttendanceEvent[]
+  leaveRequests    LeaveRequest[]
+  payrollLines     PayrollLine[]
+  onboardingTasks  OnboardingTask[]
+  assignedLeads    Lead[]
+  ownedOpportunities Opportunity[]
+  assignedSalesActivities SalesActivity[]
+  managedProjects       Project[]             @relation("ProjectManager")
+  projectMemberships    ProjectMember[]
+  assignedProjectActivities ProjectActivity[]
+  projectTimeEntries    ProjectTimeEntry[]
+
+  @@unique([companyId, employeeNumber])
+  @@index([companyId, lastName, firstName])
+  @@map("employees")
+}

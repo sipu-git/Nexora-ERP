@@ -1,0 +1,47 @@
+enum ProjectStatus {
+  PLANNED
+  ACTIVE
+  ON_HOLD
+  COMPLETED
+  CANCELLED
+}
+
+enum WbsStatus {
+  PLANNED
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum ProjectActivityStatus {
+  PLANNED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum ProjectBudgetStatus {
+  DRAFT
+  APPROVED
+  CLOSED
+}
+
+enum TimeEntryStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REJECTED
+}
+
+enum ProjectSettlementStatus {
+  DRAFT
+  POSTED
+  CANCELLED
+}
+
+enum ProjectSettlementTargetType {
+  CUSTOMER
+  ASSET
+  COST_CENTER
+  INTERNAL_ORDER
+}

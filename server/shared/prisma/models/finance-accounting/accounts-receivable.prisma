@@ -2,6 +2,7 @@ model CustomerInvoice {
   id             String        @id @default(uuid()) @db.Uuid
   companyId      String        @map("company_id") @db.Uuid
   customerId     String        @map("customer_id") @db.Uuid
+  salesOrderId   String?       @map("sales_order_id") @db.Uuid
   journalEntryId String?       @unique @map("journal_entry_id") @db.Uuid
   invoiceNumber  String        @map("invoice_number") @db.VarChar(40)
   invoiceDate    DateTime      @map("invoice_date") @db.Date
@@ -13,12 +14,14 @@ model CustomerInvoice {
 
   company      Company               @relation(fields: [companyId], references: [id], onDelete: Cascade)
   customer     BusinessPartner       @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  salesOrder   SalesOrder?           @relation(fields: [salesOrderId], references: [id], onDelete: SetNull)
   journalEntry JournalEntry?         @relation("CustomerInvoiceJournal", fields: [journalEntryId], references: [id], onDelete: Restrict)
   lines        CustomerInvoiceLine[]
   receipts     CustomerReceipt[]
 
   @@unique([companyId, invoiceNumber])
   @@index([companyId, status, dueDate])
+  @@index([salesOrderId])
   @@map("customer_invoices")
 }
 

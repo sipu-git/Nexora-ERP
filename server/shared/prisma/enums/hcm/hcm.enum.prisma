@@ -1,0 +1,53 @@
+enum EmployeeStatus {
+  ACTIVE
+  ON_LEAVE
+  INACTIVE
+}
+
+enum AttendanceEventType {
+  CHECK_IN
+  CHECK_OUT
+}
+
+enum AttendanceVerificationStatus {
+  VERIFIED
+  OUTSIDE_GEOFENCE
+  LOCATION_UNAVAILABLE
+  REVIEW_REQUIRED
+}
+
+enum LeaveRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum PayrollRunStatus {
+  DRAFT
+  APPROVED
+  PAID
+  CANCELLED
+}
+
+enum JobOpeningStatus {
+  OPEN
+  PAUSED
+  CLOSED
+}
+
+enum JobApplicationStatus {
+  APPLIED
+  SCREENING
+  INTERVIEW
+  OFFERED
+  HIRED
+  REJECTED
+  WITHDRAWN
+}
+
+enum OnboardingTaskStatus {
+  PENDING
+  COMPLETED
+  SKIPPED
+}

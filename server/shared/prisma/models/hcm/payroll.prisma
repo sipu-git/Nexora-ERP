@@ -1,0 +1,31 @@
+model PayrollRun {
+  id          String           @id @default(uuid()) @db.Uuid
+  companyId   String           @map("company_id") @db.Uuid
+  code        String           @db.VarChar(40)
+  periodStart DateTime         @map("period_start") @db.Date
+  periodEnd   DateTime         @map("period_end") @db.Date
+  status      PayrollRunStatus @default(DRAFT)
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  company Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  lines   PayrollLine[]
+
+  @@unique([companyId, code])
+  @@map("payroll_runs")
+}
+
+model PayrollLine {
+  id           String  @id @default(uuid()) @db.Uuid
+  payrollRunId String  @map("payroll_run_id") @db.Uuid
+  employeeId   String  @map("employee_id") @db.Uuid
+  grossPay     Decimal @map("gross_pay") @db.Decimal(19, 4)
+  deductions   Decimal @default(0) @db.Decimal(19, 4)
+  netPay       Decimal @map("net_pay") @db.Decimal(19, 4)
+  currencyCode String  @default("USD") @map("currency_code") @db.Char(3)
+
+  payrollRun PayrollRun @relation(fields: [payrollRunId], references: [id], onDelete: Cascade)
+  employee   Employee   @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+
+  @@unique([payrollRunId, employeeId])
+  @@map("payroll_lines")
+}

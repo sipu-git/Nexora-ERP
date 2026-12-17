@@ -14,6 +14,12 @@ model BusinessPartner {
   customerInvoices CustomerInvoice[]
   purchaseOrders   PurchaseOrder[]
   profitabilitySegments ProfitabilitySegment[]
+  customerContacts CustomerContact[]
+  convertedLeads Lead[] @relation("LeadConvertedPartner")
+  opportunities Opportunity[]
+  quotations Quotation[]
+  salesOrders SalesOrder[]
+  projects Project[]
 
   @@unique([companyId, code])
   @@map("business_partners")

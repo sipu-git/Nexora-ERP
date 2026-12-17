@@ -1,0 +1,41 @@
+model Project {
+  id               String        @id @default(uuid()) @db.Uuid
+  companyId        String        @map("company_id") @db.Uuid
+  customerId       String?       @map("customer_id") @db.Uuid
+  projectManagerId String?       @map("project_manager_id") @db.Uuid
+  code             String        @db.VarChar(40)
+  name             String        @db.VarChar(160)
+  description      String?       @db.Text
+  status           ProjectStatus @default(PLANNED)
+  plannedStart     DateTime?     @map("planned_start") @db.Date
+  plannedEnd       DateTime?     @map("planned_end") @db.Date
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company        Company             @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  customer       BusinessPartner?    @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  projectManager Employee?           @relation("ProjectManager", fields: [projectManagerId], references: [id], onDelete: SetNull)
+  members        ProjectMember[]
+  wbsElements    WbsElement[]
+  activities     ProjectActivity[]
+  budgets        ProjectBudget[]
+  settlements    ProjectSettlement[]
+
+  @@unique([companyId, code])
+  @@index([companyId, status])
+  @@map("projects")
+}
+
+model ProjectMember {
+  id         String   @id @default(uuid()) @db.Uuid
+  projectId  String   @map("project_id") @db.Uuid
+  employeeId String   @map("employee_id") @db.Uuid
+  role       String?  @db.VarChar(80)
+  joinedAt   DateTime @default(now()) @map("joined_at") @db.Timestamptz(6)
+
+  project  Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+
+  @@unique([projectId, employeeId])
+  @@map("project_members")
+}

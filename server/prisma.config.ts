@@ -1,7 +1,5 @@
 import "dotenv/config";
 
-// Prisma migrations need a persistent connection. Keep the app's runtime
-// DATABASE_URL free to use Supabase's transaction pooler (port 6543).
 const migrationUrl = process.env.DIRECT_URL;
 
 if (!migrationUrl) {
@@ -9,7 +7,7 @@ if (!migrationUrl) {
 }
 
 export default {
-  schema: "shared/prisma",
+  schema: "./shared/prisma",
   migrations: {
     path: "shared/prisma/migrations",
   },
