@@ -6,10 +6,10 @@ model Role {
   createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  organization          Organization               @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  permissions           RolePermission[]
+  organization            Organization                 @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  permissions             RolePermission[]
   organizationAssignments OrganizationRoleAssignment[]
-  companyAssignments    CompanyRoleAssignment[]
+  companyAssignments      CompanyRoleAssignment[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, name, scope])

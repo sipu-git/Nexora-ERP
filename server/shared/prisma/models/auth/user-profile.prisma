@@ -1,6 +1,3 @@
-// Supabase Auth owns credentials, email/phone identities, and sessions.
-// This public profile is keyed by auth.users.id. Add the FK to auth.users(id)
-// in the database migration; do not create or manage auth.users through Prisma.
 model UserProfile {
   id          String   @id @db.Uuid
   displayName String?  @map("display_name") @db.VarChar(160)

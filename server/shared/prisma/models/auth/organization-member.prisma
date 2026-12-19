@@ -6,9 +6,9 @@ model OrganizationMember {
   createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  user         UserProfile    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  companyMembers CompanyMember[]
+  organization    Organization                 @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user            UserProfile                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyMembers  CompanyMember[]
   roleAssignments OrganizationRoleAssignment[]
 
   @@unique([organizationId, userId])
@@ -25,8 +25,8 @@ model CompanyMember {
   status               MembershipStatus @default(ACTIVE)
   createdAt            DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  company             Company             @relation(fields: [organizationId, companyId], references: [organizationId, id], onDelete: Cascade)
-  organizationMember OrganizationMember @relation(fields: [organizationId, organizationMemberId], references: [organizationId, id], onDelete: Cascade)
+  company            Company                 @relation(fields: [organizationId, companyId], references: [organizationId, id], onDelete: Cascade)
+  organizationMember OrganizationMember      @relation(fields: [organizationId, organizationMemberId], references: [organizationId, id], onDelete: Cascade)
   roleAssignments    CompanyRoleAssignment[]
 
   @@unique([companyId, organizationMemberId])
