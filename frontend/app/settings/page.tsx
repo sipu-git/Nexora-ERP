@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
-import { ErpShell } from '@/components/erp/erp-shell'
+import { SettingsFeaturePage } from '@/features/core/preferences/pages/settings-page'
+import { AuthGate } from '@/features/core/authentication/components/auth-gate'
 
 export const metadata: Metadata = { title: 'Settings — Nexora ERP' }
 
 export default function SettingsPageRoute() {
-  return <ErpShell initialView="settings" />
+  return <AuthGate><SettingsFeaturePage /></AuthGate>
 }

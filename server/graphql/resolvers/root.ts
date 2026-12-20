@@ -1,4 +1,5 @@
 import { getPrismaClient } from '../../shared/prisma/client.js'
+import { authResolvers } from '../../modules/core/authentication/graphql/auth.resolver.js'
 
 const serviceName = 'nexora-erp-api'
 
@@ -18,4 +19,10 @@ export const resolvers = {
       }
     },
   },
+  Mutation: authResolvers.Mutation,
+  Role: authResolvers.Role,
+  OrganizationMember: authResolvers.OrganizationMember,
+  CompanyMember: authResolvers.CompanyMember,
 }
+
+Object.assign(resolvers.Query, authResolvers.Query)

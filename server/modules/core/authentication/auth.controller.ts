@@ -1,0 +1,5 @@
+export { identityController as authController } from './controllers/identity.controller.js'
+export { identityController } from './controllers/identity.controller.js'
+export { organizationController } from './controllers/organization.controller.js'
+export { membershipController } from './controllers/membership.controller.js'
+export { accessController } from './controllers/access.controller.js'

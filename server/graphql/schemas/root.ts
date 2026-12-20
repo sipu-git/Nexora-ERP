@@ -1,3 +1,5 @@
+import { authTypeDefs } from '../../modules/core/authentication/graphql/auth.schema.js'
+
 export const typeDefs = /* GraphQL */ `
   type HealthStatus {
     status: String!
@@ -13,3 +15,5 @@ export const typeDefs = /* GraphQL */ `
     readiness: HealthStatus!
   }
 `
+
+export const allTypeDefs = [typeDefs, ...authTypeDefs]

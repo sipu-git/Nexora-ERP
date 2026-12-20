@@ -3,7 +3,9 @@ import express, { type ErrorRequestHandler, type Express } from 'express'
 import { ApolloServer } from '@apollo/server'
 import { expressMiddleware } from '@as-integrations/express5'
 import { resolvers } from './graphql/resolvers/root.js'
-import { typeDefs } from './graphql/schemas/root.js'
+import { allTypeDefs } from './graphql/schemas/root.js'
+import { authController } from './modules/core/authentication/auth.controller.js'
+import type { AuthContext } from './graphql/contexts/auth.context.js'
 import { getPrismaClient } from './shared/prisma/client.js'
 import { errorHandler } from './shared/middleware/errorHandler.middleware.js'
 
@@ -50,13 +52,17 @@ export async function createApp() {
     registerHttpRoutes(app)
 
     const apollo = new ApolloServer({
-        typeDefs,
+        typeDefs: allTypeDefs,
         resolvers,
         introspection: process.env.NODE_ENV !== 'production',
     })
     await apollo.start()
 
-    app.use('/graphql', expressMiddleware(apollo, { context: async () => ({}) }))
+    app.use('/graphql', expressMiddleware(apollo, {
+        context: async ({ req }): Promise<AuthContext> => ({
+            identity: await authController.authenticateRequest(req.headers.authorization),
+        }),
+    }))
 
     app.use((_request, response) => response.status(404).json({ error: 'Not found' }))
     app.use(errorHandler as ErrorRequestHandler)

@@ -1,5 +1,5 @@
 import { configureStore } from '@reduxjs/toolkit'
-import themeReducer from './theme-slice'
+import themeReducer from '@/features/core/preferences/store/preferences.slice'
 
 export const makeStore = () => configureStore({
   reducer: {
